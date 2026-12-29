@@ -4,12 +4,17 @@ WebAssembly polyfill for enabling Windows features when targeting an intranet en
 
 ## Features
 
-- Browser console logging
-- HTTP request handling with browser credentials
+- Browser console logging (`ILogger` provider that writes to the browser console)
+- HTTP request handling with browser credentials (`BrowserIncludeRequestCredentialsDelegatingHandler`)
+
+## Supported frameworks
+
+- `net10.0`
+- `net11.0`
 
 ## Installation
 
-To install the package using the `dotnet` CLI, run the following command:
+Install the package using the `dotnet` CLI:
 
 ```sh
 dotnet add package IntraDotNet.AspNetCore.Wasm
@@ -17,81 +22,90 @@ dotnet add package IntraDotNet.AspNetCore.Wasm
 
 ## Usage
 
+The package is intended for Blazor WebAssembly apps. Register the features in `Program.cs` using `WebAssemblyHostBuilder`.
+
 ### Browser Console Logging
-You can add browser console logging to your ASP.NET Core application by using the AddBrowserConsole extension method.
+
+Add browser console logging to your Blazor WebAssembly application with the `AddBrowserConsole` extension method:
 
 ```csharp
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Logging;
 using IntraDotNet.AspNetCore.Wasm.BrowserConsole;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-// Add services to the container.
 builder.Logging.AddBrowserConsole();
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-
-app.UseHttpsRedirection();
-
-app.Run();
+await builder.Build().RunAsync();
 ```
+
 #### Configuration
-You can configure the logging level in your appsettings.json file:
+
+The logger reads its minimum log level from `Logging:LogLevel:Default` in `wwwroot/appsettings.json`:
 
 ```json
 {
   "Logging": {
     "LogLevel": {
-      "Default": "Information",
-      "Microsoft": "None",
-      "Microsoft.Hosting.Lifetime": "Information"
+      "Default": "Information"
     }
   }
 }
 ```
 
 ### HTTP Request Handling with Browser Credentials
-You can use the BrowserIncludeRequestCredentialsDelegatingHandler to include browser request credentials in your HTTP requests. Register the handler with dependency injection and use it in your services.
+
+`BrowserIncludeRequestCredentialsDelegatingHandler` sets `BrowserRequestCredentials.Include` on outgoing requests, so the browser sends credentials (such as cookies) with the request.
+
+Add the `Microsoft.Extensions.Http` package if your app does not already reference it:
+
+```sh
+dotnet add package Microsoft.Extensions.Http
+```
+
+Register the handler with `IHttpClientFactory` in `Program.cs`:
 
 ```csharp
-using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System.Net.Http;
 using IntraDotNet.AspNetCore.Wasm.Fetch;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-//Add AddBrowserIncludeRequestCredentials to the HttpClient builder
-//See example project, Pages/Home.razor for an example of using HttpClient with this handler
 builder.Services.AddHttpClient("MyClient")
     .ConfigurePrimaryHttpMessageHandler<BrowserIncludeRequestCredentialsDelegatingHandler>();
 
-var app = builder.Build();
+await builder.Build().RunAsync();
+```
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
+Then inject `IHttpClientFactory` and create the named client where needed:
+
+```razor
+@using System.Net.Http
+@inject IHttpClientFactory HttpClientFactory
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var client = HttpClientFactory.CreateClient("MyClient");
+        var response = await client.GetAsync("https://localhost:5001/api/WeatherForecast");
+        var data = await response.Content.ReadAsStringAsync();
+    }
 }
+```
 
-app.UseHttpsRedirection();
+You can also pass the handler directly to an `HttpClient`:
 
-app.Run();
+```csharp
+using IntraDotNet.AspNetCore.Wasm.Fetch;
+
+var client = new HttpClient(new BrowserIncludeRequestCredentialsDelegatingHandler());
 ```
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request.
+Contributions are welcome! Please open an issue or submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for the release process and NuGet Trusted Publishing setup.
 
 ## License
 
