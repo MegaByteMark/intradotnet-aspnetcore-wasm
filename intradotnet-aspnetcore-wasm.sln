@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "intradotnet-aspnetcore-wasm
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "intradotnet-aspnetcore-wasm-test", "intradotnet-aspnetcore-wasm-test\intradotnet-aspnetcore-wasm-test.csproj", "{B0335F28-5EA7-422A-B94F-70BA562BEAED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "intradotnet-aspnetcore-wasm-example", "intradotnet-aspnetcore-wasm-example\intradotnet-aspnetcore-wasm-example.csproj", "{B455D634-13AF-45D3-8BAC-6E4873D61773}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,9 +24,5 @@ Global
 		{B0335F28-5EA7-422A-B94F-70BA562BEAED}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B0335F28-5EA7-422A-B94F-70BA562BEAED}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B0335F28-5EA7-422A-B94F-70BA562BEAED}.Release|Any CPU.Build.0 = Release|Any CPU
-		{B455D634-13AF-45D3-8BAC-6E4873D61773}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{B455D634-13AF-45D3-8BAC-6E4873D61773}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{B455D634-13AF-45D3-8BAC-6E4873D61773}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{B455D634-13AF-45D3-8BAC-6E4873D61773}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
